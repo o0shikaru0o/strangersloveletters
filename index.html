@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Letters to a Stranger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oooh+Baby&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Oooh Baby', cursive;
+    background: #FBF4EA;
+  }
+
+  /* ── Responsive paper texture ── */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: url('assets/paper-texture.png') repeat center center;
+    background-size: 900px auto;
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ============================================
+     SCREEN 1 — LANDING
+     ============================================ */
+  #screen-landing {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  #screen-landing.hidden {
+    opacity: 0;
+    transform: scale(1.02);
+    pointer-events: none;
+  }
+
+  .landing-inner {
+    position: relative;
+    width: 1440px;
+    height: 1024px;
+    transform-origin: center center;
+  }
+
+  .title {
+    position: absolute;
+    width: 594px;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 135px;
+    font-weight: 400;
+    font-size: 64px;
+    line-height: 48px;
+    text-align: center;
+    color: #880005;
+    z-index: 2;
+    opacity: 0;
+    animation: fadeInTitle 1.2s ease-out 0.3s forwards;
+  }
+
+  .envelope-frame {
+    position: absolute;
+    width: 560px;
+    height: 661px;
+    left: calc(50% - 560px / 2 + 15px);
+    top: 188px;
+    z-index: 2;
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.6s forwards;
+  }
+
+  .ribbon-breeze {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 25%;
+    animation: ribbonSway 6s ease-in-out infinite;
+  }
+
+  .envelope-img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: rotate(7.52deg);
+    transform-origin: 50% 30%;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  @keyframes ribbonSway {
+    0%, 100% { transform: rotate(7.52deg) skewX(0deg); }
+    15%      { transform: rotate(7.82deg) skewX(0.3deg); }
+    35%      { transform: rotate(7.12deg) skewX(-0.5deg); }
+    55%      { transform: rotate(7.72deg) skewX(0.25deg); }
+    75%      { transform: rotate(7.22deg) skewX(-0.35deg); }
+  }
+
+  /* "Enter" + Arrow — grouped and centered together */
+  .enter-group {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 800px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 3;
+    opacity: 0;
+    animation: fadeInEnter 1s ease-out 1.1s forwards;
+  }
+
+  .enter-btn {
+    font-family: 'Oooh Baby', cursive;
+    font-weight: 400;
+    font-size: 64px;
+    line-height: 48px;
+    text-align: center;
+    color: #880005;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: transform 0.3s ease;
+  }
+
+  .enter-btn:hover {
+    transform: scale(1.06);
+  }
+
+  .arrow-wrap {
+    width: 180px;
+    height: 75px;
+    pointer-events: none;
+  }
+
+  .arrow-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    animation: nudgeRight 2.8s ease-in-out infinite;
+  }
+
+  @keyframes nudgeRight {
+    0%, 100% { transform: translateX(0); }
+    35% { transform: translateX(8px); }
+    65% { transform: translateX(3px); }
+  }
+
+  @keyframes fadeIn       { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInTitle   { from { opacity:0; transform:translateX(-50%) translateY(-18px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+  @keyframes fadeInEnter   { from { opacity:0; transform:translateX(-50%) translateY(12px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+
+  /* ============================================
+     SCREEN 2 — MAIN (ribbon wall + write)
+     ============================================ */
+  #screen-main {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 5;
+    display: flex;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease 0.3s;
+  }
+
+  #screen-main.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── Left: Ribbon Wall ── */
+  .ribbon-wall {
+    flex: 0 0 58%;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 0 100px 0;
+    min-height: 100vh;
+    border: none;
+  }
+
+  /* Custom scrollbar — transparent to avoid visual line at edge */
+  .ribbon-wall::-webkit-scrollbar { width: 4px; }
+  .ribbon-wall::-webkit-scrollbar-track { background: transparent; }
+  .ribbon-wall::-webkit-scrollbar-thumb { background: rgba(136,0,5,0.12); border-radius: 2px; }
+  .ribbon-wall { scrollbar-width: thin; scrollbar-color: rgba(136,0,5,0.12) transparent; }
+
+  /* Vertical ribbons */
+  .ribbon-column {
+    position: absolute;
+    top: 0;
+    width: 40px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .ribbon-column img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+
+  .ribbon-col-1 { left: 14%; }
+  .ribbon-col-2 { left: 44%; }
+  .ribbon-col-3 { left: 74%; }
+
+  /* 3-column layout — one column per ribbon */
+  .letters-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .ribbon-lane {
+    position: absolute;
+    top: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .ribbon-lane-1 { left: calc(14% - 90px); }
+  .ribbon-lane-2 { left: calc(44% - 90px); }
+  .ribbon-lane-3 { left: calc(74% - 90px); }
+
+  /* Auto-scroll wrapper for infinite loop */
+  .scroll-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .ribbon-lane.scrolling .scroll-track {
+    animation: scrollLoop var(--scroll-duration, 40s) linear infinite;
+  }
+
+  @keyframes scrollLoop {
+    0%   { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
+
+  /* Pause scroll on hover so user can click */
+  .ribbon-lane.scrolling:hover .scroll-track {
+    animation-play-state: paused;
+  }
+
+  .letter-card {
+    position: relative;
+    width: 190px;
+    height: 125px;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .letter-card:hover {
+    transform: scale(1.08) !important;
+    z-index: 10;
+  }
+
+  .letter-card-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    border-radius: 3px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08));
+  }
+
+  .letter-card-preview {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    right: 20px;
+    bottom: 14px;
+    font-family: 'Oooh Baby', cursive;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #880005;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  .hint-text {
+    position: absolute;
+    bottom: 20px;
+    left: 30px;
+    font-family: 'Oooh Baby', cursive;
+    font-size: 30px;
+    color: #880005;
+    white-space: nowrap;
+    z-index: 3;
+    background: #fff;
+    padding: 6px 28px;
+    border-radius: 30px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08));
+  }
+
+  /* Empty state */
+  .empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #880005;
+    opacity: 0.5;
+    z-index: 3;
+  }
+
+  .empty-state p {
+    font-size: 32px;
+    line-height: 1.4;
+  }
+
+  /* ── Right: Writing Area ── */
+  .write-area {
+    flex: 0 0 42%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 50px 30px 30px;
+    position: relative;
+    z-index: 2;
+    border: none;
+    outline: none;
+  }
+
+  .write-heading {
+    font-size: 42px;
+    color: #880005;
+    margin-bottom: 25px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .notecard-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1.55 / 1;
+    margin-bottom: 25px;
+  }
+
+  .notecard-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    border-radius: 4px;
+    filter: drop-shadow(0 3px 10px rgba(0,0,0,0.07));
+  }
+
+  .notecard-textarea {
+    position: absolute;
+    top: 14%;
+    left: 11%;
+    right: 11%;
+    bottom: 12%;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'Oooh Baby', cursive;
+    font-size: 22px;
+    line-height: 1.65;
+    color: #880005;
+    overflow-y: auto;
+  }
+
+  .notecard-textarea::placeholder {
+    color: #880005;
+    opacity: 0.45;
+    font-style: italic;
+  }
+
+  .notecard-textarea::-webkit-scrollbar { width: 4px; }
+  .notecard-textarea::-webkit-scrollbar-thumb { background: rgba(136,0,5,0.15); border-radius: 2px; }
+
+  .submit-btn {
+    font-family: 'Oooh Baby', cursive;
+    font-size: 36px;
+    color: #880005;
+    background: #fff;
+    border: none;
+    padding: 8px 36px;
+    border-radius: 30px;
+    cursor: pointer;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08));
+    transition: transform 0.25s ease, background 0.25s ease;
+  }
+
+  .submit-btn:hover {
+    transform: scale(1.05);
+    background: #fff8f0;
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .credit {
+    position: absolute;
+    bottom: 20px;
+    right: 40px;
+    font-size: 22px;
+    color: #880005;
+    opacity: 0.7;
+  }
+
+  /* ── Letter Modal ── */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(251,244,234,0.85);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    cursor: pointer;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-card {
+    position: relative;
+    width: 520px;
+    max-width: 90vw;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+    transform: scale(0.9) translateY(20px);
+    opacity: 0;
+    cursor: default;
+  }
+
+  .modal-overlay.open .modal-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .modal-card-bg {
+    width: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+    filter: drop-shadow(0 6px 24px rgba(0,0,0,0.12));
+  }
+
+  .modal-letter-text {
+    position: absolute;
+    top: 14%;
+    left: 11%;
+    right: 11%;
+    bottom: 12%;
+    font-family: 'Oooh Baby', cursive;
+    font-size: 24px;
+    line-height: 1.6;
+    color: #880005;
+    overflow-y: auto;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #880005;
+    color: #FBF4EA;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+    z-index: 5;
+  }
+
+  .modal-close:hover {
+    transform: scale(1.1);
+  }
+
+  /* ── Toast notification ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #880005;
+    color: #FBF4EA;
+    font-family: 'Oooh Baby', cursive;
+    font-size: 24px;
+    padding: 12px 32px;
+    border-radius: 30px;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SCREEN 1: LANDING ============ -->
+<div id="screen-landing">
+  <div class="landing-inner" id="landingInner">
+    <h1 class="title">Love Letters to a Stranger</h1>
+
+    <div class="envelope-frame">
+      <div class="ribbon-breeze">
+        <img class="envelope-img" src="assets/envelope.png" alt="Envelope tied with ribbon" draggable="false" />
+      </div>
+    </div>
+
+    <div class="enter-group">
+      <button class="enter-btn" id="enterBtn" aria-label="Enter the site">Enter</button>
+      <div class="arrow-wrap">
+        <img class="arrow-img" src="assets/arrow.png" alt="" draggable="false" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: MAIN ============ -->
+<div id="screen-main">
+
+  <!-- Left: Ribbon Wall -->
+  <div class="ribbon-wall" id="ribbonWall">
+    <!-- 3 ribbon columns (behind letters) -->
+    <div class="ribbon-column ribbon-col-1">
+      <img src="assets/straight-ribbon.png" alt="" draggable="false" />
+    </div>
+    <div class="ribbon-column ribbon-col-2">
+      <img src="assets/straight-ribbon.png" alt="" draggable="false" />
+    </div>
+    <div class="ribbon-column ribbon-col-3">
+      <img src="assets/straight-ribbon.png" alt="" draggable="false" />
+    </div>
+
+    <!-- Letters in 3 lanes, one per ribbon -->
+    <div class="letters-container" id="lettersContainer">
+      <div class="ribbon-lane ribbon-lane-1" id="lane1">
+        <div class="scroll-track" id="track1"></div>
+      </div>
+      <div class="ribbon-lane ribbon-lane-2" id="lane2">
+        <div class="scroll-track" id="track2"></div>
+      </div>
+      <div class="ribbon-lane ribbon-lane-3" id="lane3">
+        <div class="scroll-track" id="track3"></div>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <p>no letters yet...</p>
+      <p>be the first to tie one on</p>
+    </div>
+
+    <p class="hint-text">click on a letter to read it</p>
+  </div>
+
+  <!-- Right: Write Area -->
+  <div class="write-area">
+    <h2 class="write-heading">Tie your letter onto the ribbon</h2>
+
+    <div class="notecard-wrapper">
+      <img class="notecard-bg" src="assets/letter-note.png" alt="" draggable="false" />
+      <textarea
+        class="notecard-textarea"
+        id="letterInput"
+        placeholder="start typing..."
+        maxlength="600"
+      ></textarea>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" disabled>Submit Letter</button>
+
+    <span class="credit">made by Rachel Xie</span>
+  </div>
+</div>
+
+<!-- ============ LETTER MODAL ============ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <img class="modal-card-bg" src="assets/letter-note.png" alt="" draggable="false" />
+    <div class="modal-letter-text" id="modalText"></div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- Supabase client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<script>
+  /* ── Responsive scaling for landing page ── */
+  function scaleLanding() {
+    var inner = document.getElementById('landingInner');
+    if (!inner) return;
+    var scaleX = window.innerWidth / 1440;
+    var scaleY = window.innerHeight / 1024;
+    var scale = Math.min(scaleX, scaleY);
+    inner.style.transform = 'scale(' + scale + ')';
+    inner.style.transformOrigin = 'center center';
+  }
+  scaleLanding();
+  window.addEventListener('resize', scaleLanding);
+
+  /* ── Ribbon column heights — stretch to fill the wall ── */
+  function sizeRibbons() {
+    var wall = document.getElementById('ribbonWall');
+    var h = Math.max(wall.scrollHeight, wall.clientHeight) + 'px';
+    document.querySelectorAll('.ribbon-column').forEach(function(col) {
+      col.style.height = h;
+    });
+  }
+
+  /* ── Screen transitions ── */
+  var landing = document.getElementById('screen-landing');
+  var main = document.getElementById('screen-main');
+
+  document.getElementById('enterBtn').addEventListener('click', function() {
+    landing.classList.add('hidden');
+    main.classList.add('visible');
+    setTimeout(sizeRibbons, 100);
+  });
+
+  /* ── Letter input ── */
+  var letterInput = document.getElementById('letterInput');
+  var submitBtn = document.getElementById('submitBtn');
+
+  letterInput.addEventListener('input', function() {
+    submitBtn.disabled = letterInput.value.trim().length === 0;
+  });
+
+  /* ── Supabase ── */
+  var SUPABASE_URL = 'https://pbymbchsfvabvslmqlmc.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBieW1iY2hzZnZhYnZzbG1xbG1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEwMzczMzMsImV4cCI6MjA4NjYxMzMzM30.1PDG2EYn82vnPe2QRkvqhIRjeAR-S-Xdjiv7Z3X7fKA';
+  var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var letters = [];
+
+  /* Seeded random so each letter gets a consistent rotation/offset */
+  function seededRandom(seed) {
+    var x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+
+  function createCard(letter, index) {
+    var card = document.createElement('div');
+    card.className = 'letter-card';
+
+    /* Consistent random rotation per letter */
+    var rot = (seededRandom(index * 7 + 3) * 16 - 8).toFixed(1);
+    card.style.transform = 'rotate(' + rot + 'deg)';
+
+    card.innerHTML =
+      '<img class="letter-card-bg" src="assets/letter-note.png" alt="" draggable="false" />' +
+      '<div class="letter-card-preview">' +
+      escapeHTML(letter.text.substring(0, 80)) +
+      (letter.text.length > 80 ? '...' : '') +
+      '</div>';
+
+    card.addEventListener('click', function() {
+      openModal(letter.text);
+    });
+
+    return card;
+  }
+
+  function renderLetters() {
+    var tracks = [
+      document.getElementById('track1'),
+      document.getElementById('track2'),
+      document.getElementById('track3')
+    ];
+    var lanes = [
+      document.getElementById('lane1'),
+      document.getElementById('lane2'),
+      document.getElementById('lane3')
+    ];
+    var emptyState = document.getElementById('emptyState');
+
+    /* Clear all tracks */
+    tracks.forEach(function(t) { t.innerHTML = ''; });
+    lanes.forEach(function(l) { l.classList.remove('scrolling'); });
+
+    if (letters.length === 0) {
+      emptyState.style.display = 'block';
+      return;
+    }
+    emptyState.style.display = 'none';
+
+    /* Distribute letters round-robin across 3 lanes */
+    letters.forEach(function(letter, i) {
+      var laneIndex = i % 3;
+      tracks[laneIndex].appendChild(createCard(letter, i));
+    });
+
+    /* Check each lane for overflow → enable auto-scroll loop */
+    var wallHeight = document.getElementById('ribbonWall').clientHeight;
+
+    lanes.forEach(function(lane, li) {
+      var track = tracks[li];
+      var contentHeight = track.scrollHeight;
+
+      if (contentHeight > wallHeight - 100) {
+        /* Duplicate cards for seamless loop */
+        var originalCards = track.innerHTML;
+        track.innerHTML = originalCards + originalCards;
+
+        /* Randomize scroll speed per lane (30-50s) */
+        var duration = 30 + seededRandom(li * 13 + 7) * 20;
+        lane.style.setProperty('--scroll-duration', duration.toFixed(0) + 's');
+        lane.classList.add('scrolling');
+      }
+    });
+
+    setTimeout(sizeRibbons, 50);
+  }
+
+  /* ── Submit letter to Supabase ── */
+  submitBtn.addEventListener('click', async function() {
+    var text = letterInput.value.trim();
+    if (!text) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '...';
+
+    var { error } = await supabase
+      .from('letters')
+      .insert({ text: text });
+
+    if (error) {
+      console.error('Submit error:', error);
+      showToast('something went wrong, try again');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Letter';
+      return;
+    }
+
+    letterInput.value = '';
+    submitBtn.textContent = 'Submit Letter';
+    showToast('your letter has been tied to the ribbon');
+    /* Letters will update via real-time subscription */
+  });
+
+  /* ── Modal ── */
+  var modal = document.getElementById('modal');
+  var modalText = document.getElementById('modalText');
+
+  function openModal(text) {
+    modalText.textContent = text;
+    modal.classList.add('open');
+  }
+
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  document.getElementById('modalClose').addEventListener('click', function() {
+    modal.classList.remove('open');
+  });
+
+  /* ── Toast ── */
+  function showToast(msg) {
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 2800);
+  }
+
+  /* ── Helpers ── */
+  function escapeHTML(str) {
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  /* ── Load letters from Supabase ── */
+  async function loadLetters() {
+    var { data, error } = await supabase
+      .from('letters')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Load error:', error);
+      return;
+    }
+
+    letters = data || [];
+    renderLetters();
+  }
+
+  /* ── Real-time: listen for new letters ── */
+  supabase
+    .channel('letters-realtime')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'letters' }, function(payload) {
+      letters.push(payload.new);
+      renderLetters();
+    })
+    .subscribe();
+
+  /* Initial load */
+  loadLetters();
+</script>
+
+</body>
+</html>
